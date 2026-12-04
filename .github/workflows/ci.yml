@@ -1,0 +1,33 @@
+# Runs on every push and pull request. Vercel deploys the game server by itself; this checks the same
+# commit. The pages' repo (omini-game-web) also plays browser games against this repo's main branch.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      # Redis, as the game server uses on Vercel (Upstash).
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Tests (games in memory)
+        run: npm test
+      - name: Tests with the games in Redis, on two copies of the server, as on Vercel
+        run: npm test
+        env:
+          REDIS_URL: redis://localhost:6379

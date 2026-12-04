@@ -1,0 +1,33 @@
+// Production settings: what Vercel needs to run the game server, and the site it serves. Get these
+// wrong and the live game can't connect even though every other test passes.
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, it } from "node:test";
+import { originAllowed, originPatterns, SITES } from "../src/origins";
+
+const root = path.resolve(__dirname, "..");
+const read = (file: string) => readFileSync(path.join(root, file), "utf8");
+
+describe("the game server's Vercel project", () => {
+  const vercel = JSON.parse(read("vercel.json"));
+
+  it("sends every address to its one function, api/server.ts", () => {
+    assert.deepEqual(vercel.rewrites, [{ source: "/(.*)", destination: "/api/server" }]);
+    assert.equal(vercel.framework, null, "no framework: just the function");
+    assert.match(read("api/server.ts"), /export default server;/);
+  });
+
+  it("lets the site's pages connect", () => {
+    const patterns = originPatterns(SITES); // throws, as the server would on starting, if an entry isn't a site address
+    for (const site of ["https://ominigames.vercel.app", "https://impostor-inky-beta.vercel.app", "https://imposter-git-main-ogomxr.vercel.app"])
+      assert.ok(originAllowed(site, patterns), `SITES should include ${site}`);
+    assert.ok(!originAllowed("https://example.com", patterns));
+  });
+
+  it("has every package it uses as a dependency (Vercel installs them for the function)", () => {
+    const pkg = JSON.parse(read("package.json"));
+    for (const name of ["hono", "@hono/node-server", "ws", "ioredis"]) assert.ok(pkg.dependencies[name], name);
+  });
+});

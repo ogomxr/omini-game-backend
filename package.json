@@ -1,0 +1,25 @@
+{
+  "name": "omini-game-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ominigames game server: Hono on Vercel Functions, with WebSockets, and the games in Redis",
+  "scripts": {
+    "dev": "tsx watch src/dev.ts",
+    "start": "tsx src/dev.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test --test-reporter=spec \"test/**/*.test.ts\"",
+    "sync-shared": "node scripts/sync-shared.mjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "hono": "4.13.23",
+    "ioredis": "6.1.1",
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/ws": "8.18.2",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}
