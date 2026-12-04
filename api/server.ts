@@ -1,22 +1,22 @@
-// The game server on Vercel: one Vercel Function, which every address is sent to (vercel.json). Laid
-// out as Vercel's WebSocket docs show it (https://vercel.com/docs/functions/websockets): serve()'s
-// server, exported. Vercel ends each WebSocket after the function's maximum duration (5 minutes on the
-// Hobby plan); the pages open a new one before then (components/useRoom.ts in omini-game-web).
+// The game server on Vercel: one Vercel Function, which every address is sent to (vercel.json). It
+// exports a Node HTTP server, WebSockets included, and Vercel hands it the requests
+// (https://vercel.com/docs/functions/websockets). Vercel ends each WebSocket after the function's
+// maximum duration (5 minutes on the Hobby plan); the pages open a new one before then
+// (components/useRoom.ts in omini-game-web).
 //
-// `export =`, not `export default`: this compiles to CommonJS (see tsconfig.json), and Vercel loads it
-// with import(), whose default is then module.exports. With `export default` that would be
-// { default: server }, which Vercel doesn't recognise: every request hung, then failed.
+// Two things Vercel needs, found on 2026-12-04 by deploying probes (see test/config.test.ts):
+// - The server must not be listening: createAdaptorServer(), not serve() (which calls listen()). A
+//   server that already listens gets no requests: each one hung for 60 s, then failed. Vercel's own
+//   Hono example uses serve() and hangs the same way.
+// - `export =`, not `export default`: this compiles to CommonJS (tsconfig.json) and Vercel loads it
+//   with import(), whose default is module.exports, so it must be the server itself.
 
-import { serve } from "@hono/node-server";
+import { createAdaptorServer } from "@hono/node-server";
 import { SITES, gameServer } from "../src/app";
 import { storeFromEnv } from "../src/store";
 
 const { app, wss } = gameServer({ store: storeFromEnv(process.env), allowedOrigins: process.env.ALLOWED_ORIGINS ?? SITES });
 
-const server = serve({ fetch: app.fetch, websocket: { server: wss } });
-// TEMPORARY: what Vercel does with the server (removed once it runs).
-console.log("game server: loaded, listening:", server.listening);
-server.on("listening", () => console.log("game server: listening on", server.address()));
-server.on("request", (req) => console.log("game server: request", req.method, req.url));
+const server = createAdaptorServer({ fetch: app.fetch, websocket: { server: wss } });
 
 export = server;

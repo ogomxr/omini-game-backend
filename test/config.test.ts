@@ -19,10 +19,14 @@ describe("the game server's Vercel project", () => {
     assert.equal(vercel.framework, null, "no framework: just the function");
   });
 
-  it("gives Vercel the server itself when it loads the compiled function with import()", () => {
+  it("gives Vercel the server itself, not yet listening, when it loads the compiled function", () => {
     // Vercel compiles api/server.ts to CommonJS and import()s it: the default it gets must be the
-    // server, not { default: server }, or every request hangs and fails.
-    assert.match(read("api/server.ts"), /^export = server;$/m);
+    // server, not { default: server }, and a server that already listens (serve()) gets no
+    // requests. Either way every request hangs and fails.
+    const source = read("api/server.ts").replace(/^\s*\/\/.*$/gm, ""); // the code, without comments
+    assert.match(source, /^export = server;$/m);
+    assert.match(source, /createAdaptorServer\(/);
+    assert.doesNotMatch(source, /\bserve\(|\.listen\(/);
     const { options } = ts.convertCompilerOptionsFromJson(JSON.parse(read("tsconfig.json")).compilerOptions, root);
     const out = ts.transpileModule(read("api/server.ts"), { compilerOptions: options }).outputText;
     assert.match(out, /^module\.exports = server;$/m);
