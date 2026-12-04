@@ -26,6 +26,16 @@ describe("the game server's Vercel project", () => {
     assert.ok(!originAllowed("https://example.com", patterns));
   });
 
+  it("compiles to CommonJS, which Node loads as the package is no ES module", () => {
+    // Vercel compiles api/server.ts with tsconfig.json and runs the result with Node. ES module
+    // output (import …) in a package without "type": "module" crashes every request
+    // (FUNCTION_INVOCATION_FAILED), though tsx runs it fine here.
+    const pkg = JSON.parse(read("package.json"));
+    const ts = JSON.parse(read("tsconfig.json"));
+    assert.notEqual(pkg.type, "module");
+    assert.equal(ts.compilerOptions.module, "CommonJS");
+  });
+
   it("has every package it uses as a dependency (Vercel installs them for the function)", () => {
     const pkg = JSON.parse(read("package.json"));
     for (const name of ["hono", "@hono/node-server", "ws", "ioredis"]) assert.ok(pkg.dependencies[name], name);

@@ -4,8 +4,8 @@
     "lib": [
       "ES2023"
     ],
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
+    "module": "CommonJS",
+    "moduleResolution": "Node10",
     "types": [
       "node"
     ],
