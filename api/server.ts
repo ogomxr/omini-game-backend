@@ -14,5 +14,9 @@ import { storeFromEnv } from "../src/store";
 const { app, wss } = gameServer({ store: storeFromEnv(process.env), allowedOrigins: process.env.ALLOWED_ORIGINS ?? SITES });
 
 const server = serve({ fetch: app.fetch, websocket: { server: wss } });
+// TEMPORARY: what Vercel does with the server (removed once it runs).
+console.log("game server: loaded, listening:", server.listening);
+server.on("listening", () => console.log("game server: listening on", server.address()));
+server.on("request", (req) => console.log("game server: request", req.method, req.url));
 
 export = server;
