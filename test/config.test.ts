@@ -37,7 +37,8 @@ describe("the game server's Vercel project", () => {
     const patterns = originPatterns(SITES); // throws, as the server would on starting, if an entry isn't a site address
     for (const site of ["https://ominigames.vercel.app", "https://omini-game-web.vercel.app", "https://omini-game-web-git-main-ogomxr.vercel.app"])
       assert.ok(originAllowed(site, patterns), `SITES should include ${site}`);
-    assert.ok(!originAllowed("https://example.com", patterns));
+    for (const other of ["https://example.com", "https://impostor-inky-beta.vercel.app"]) // the second: the deleted old project
+      assert.ok(!originAllowed(other, patterns), `${other} shouldn't be allowed`);
   });
 
   it("compiles to CommonJS, which Node loads as the package is no ES module", () => {
