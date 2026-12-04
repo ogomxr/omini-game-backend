@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
+import ts from "typescript";
 import { originAllowed, originPatterns, SITES } from "../src/origins";
 
 const root = path.resolve(__dirname, "..");
@@ -16,12 +17,21 @@ describe("the game server's Vercel project", () => {
   it("sends every address to its one function, api/server.ts", () => {
     assert.deepEqual(vercel.rewrites, [{ source: "/(.*)", destination: "/api/server" }]);
     assert.equal(vercel.framework, null, "no framework: just the function");
-    assert.match(read("api/server.ts"), /export default server;/);
+  });
+
+  it("gives Vercel the server itself when it loads the compiled function with import()", () => {
+    // Vercel compiles api/server.ts to CommonJS and import()s it: the default it gets must be the
+    // server, not { default: server }, or every request hangs and fails.
+    assert.match(read("api/server.ts"), /^export = server;$/m);
+    const { options } = ts.convertCompilerOptionsFromJson(JSON.parse(read("tsconfig.json")).compilerOptions, root);
+    const out = ts.transpileModule(read("api/server.ts"), { compilerOptions: options }).outputText;
+    assert.match(out, /^module\.exports = server;$/m);
+    assert.doesNotMatch(out, /^import /m);
   });
 
   it("lets the site's pages connect", () => {
     const patterns = originPatterns(SITES); // throws, as the server would on starting, if an entry isn't a site address
-    for (const site of ["https://ominigames.vercel.app", "https://impostor-inky-beta.vercel.app", "https://imposter-git-main-ogomxr.vercel.app"])
+    for (const site of ["https://ominigames.vercel.app", "https://omini-game-web.vercel.app", "https://omini-game-web-git-main-ogomxr.vercel.app"])
       assert.ok(originAllowed(site, patterns), `SITES should include ${site}`);
     assert.ok(!originAllowed("https://example.com", patterns));
   });

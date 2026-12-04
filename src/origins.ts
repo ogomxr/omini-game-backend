@@ -22,10 +22,13 @@ export const originAllowed = (origin: string | undefined, patterns: RegExp[]) =>
   !origin || patterns.length === 0 || patterns.some((p) => p.test(origin.toLowerCase()));
 
 // The sites whose pages may use the game server on Vercel, unless ALLOWED_ORIGINS says otherwise.
-// Two Vercel projects deploy the pages: "imposter" serves the site, ominigames.vercel.app, and
-// "impostor" serves the same pages at impostor-inky-beta.vercel.app. Both, plus their previews.
+// The pages' Vercel project, omini-game-web, serves the site at ominigames.vercel.app and
+// omini-game-web.vercel.app, plus previews. The old projects, "imposter" and "impostor"
+// (impostor-inky-beta.vercel.app), serve them until they are deleted.
 export const SITES = [
   "https://ominigames.vercel.app",
+  "https://omini-game-web.vercel.app",
+  "https://omini-game-web-*-ogomxr.vercel.app",
   "https://impostor-inky-beta.vercel.app",
   "https://imposter-*-ogomxr.vercel.app",
   "https://impostor-*-ogomxr.vercel.app",
