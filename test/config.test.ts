@@ -35,7 +35,8 @@ describe("the game server's Vercel project", () => {
 
   it("lets the site's pages connect", () => {
     const patterns = originPatterns(SITES); // throws, as the server would on starting, if an entry isn't a site address
-    for (const site of ["https://ominigames.vercel.app", "https://omini-game-web.vercel.app", "https://omini-game-web-git-main-ogomxr.vercel.app"])
+    const sites = ["https://ominigames.vercel.app", "https://omini-games.vercel.app", "https://omini-game-jtvv39zk3-ogomxr.vercel.app", "https://omini-game-web-git-main-ogomxr.vercel.app"];
+    for (const site of sites)
       assert.ok(originAllowed(site, patterns), `SITES should include ${site}`);
     for (const other of ["https://example.com", "https://impostor-inky-beta.vercel.app"]) // the second: the deleted old project
       assert.ok(!originAllowed(other, patterns), `${other} shouldn't be allowed`);
