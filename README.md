@@ -75,6 +75,7 @@ The tests start the real server as two copies sharing one store, as on Vercel. F
   - the doctor's and the witch's rules, and the hunter's shot
   - ties, leaving, joining mid-game and reconnecting
   - the app running the night by itself
+- `test/many.test.ts`: many games at once, on three copies of the server. 30 games made at the same moment each get their own code. 8 Impostor and 8 Werewolf games are joined, dealt and played side by side. Each phone sees only its own game's players, cards and turns, and ending half the games ends no other.
 - `test/config.test.ts`: Vercel's settings, the sites allowed to connect, and the packages the function needs.
 
 GitHub Actions runs all of this on every push and pull request (`.github/workflows/ci.yml`), in memory and with Redis. omini-game-web's CI also plays real browser games against this repo's `main`.
